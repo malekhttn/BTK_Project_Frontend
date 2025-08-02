@@ -1,0 +1,357 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">   
+<app-navbar *ngIf="authService.isAuthenticated()"></app-navbar>
+
+<div class="content-wrapper-with-navbar">
+  <div class="placement-management-container">
+    <div class="header-section">
+      <div class="logo-title-container">
+        <img src="assets/Images/btk.png" alt="Logo BTK" class="site-logo">
+        <h2><i class="fas fa-piggy-bank"></i> Gestion des Placements</h2>
+      </div>
+      
+      <div class="header-actions">
+        <button class="refresh-btn" (click)="loadData()">
+          <i class="fas fa-sync-alt"></i> Actualiser
+        </button>
+        <button class="btn btn-primary btn-sm" (click)="toggleCreateForm()" *ngIf="isAuthorized()">
+          <i class="fas fa-plus"></i> Nouveau Placement
+        </button>
+        <button class="btn btn-success btn-sm" (click)="exportToExcel()" *ngIf="isAuthorized()">
+          <i class="fas fa-file-excel"></i> Exporter Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading and error states -->
+    <div *ngIf="isLoading" class="state-container loading">
+      <div class="spinner"></div>
+      <p>Chargement des placements...</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="state-container error">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ errorMessage }}</p>
+      <button class="retry-btn" (click)="loadPlacements()">
+        <i class="fas fa-redo"></i> Réessayer
+      </button>
+    </div>
+
+    <!-- Create Placement Form -->
+    <div *ngIf="showCreateForm" class="create-form-container">
+      <h3><i class="fas fa-plus-circle"></i> Créer un nouveau placement</h3>
+      <form (ngSubmit)="createPlacement()" class="create-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Code Agence</label>
+            <input type="text" class="form-control" [(ngModel)]="newPlacement.codeAgence" name="codeAgence" [readonly]="currentUserRole === 'CHEF_AGENCE'">
+          </div>
+
+          <div class="form-group">
+            <label>Type de placement <span class="required">*</span></label>
+            <select class="form-control" [(ngModel)]="newPlacement.naturePlacement" name="naturePlacement" required>
+              <option value="">Sélectionnez un type</option>
+              <option value="CAT">CAT</option>
+              <option value="BDC">BDC</option>
+              <option value="CD">CD</option>
+            </select>
+          </div>
+    
+          <div class="form-group">
+            <label>Montant (TND) <span class="required">*</span></label>
+            <input type="number" class="form-control" [(ngModel)]="newPlacement.montant" name="montant" step="0.01" min="0" required>
+          </div>
+    
+          <div class="form-group">
+            <label>Durée (mois) <span class="required">*</span></label>
+            <input type="number" class="form-control" [(ngModel)]="newPlacement.duree" name="duree" min="1" required>
+          </div>
+    
+      <div class="form-group">
+  <label>Client <span class="required">*</span></label>
+  <select class="form-control" [(ngModel)]="newPlacement.clientId" name="clientId" required>
+    <option value="">Sélectionnez un client</option>
+    <option *ngFor="let client of clients" [value]="client.id">
+      {{ client.name }} 
+      <span *ngIf="currentUserRole !== 'CHEF_AGENCE'">({{ client.codeAgence }})</span>
+    </option>
+  </select>
+</div>
+    
+          <div class="form-group">
+            <label>Origine des fonds</label>
+            <input type="text" class="form-control" [(ngModel)]="newPlacement.origineFonds" name="origineFonds">
+          </div>
+    
+          <div class="form-group">
+            <label>Engagement relation</label>
+            <select class="form-control" [(ngModel)]="newPlacement.engagementRelation" name="engagementRelation">
+              <option [ngValue]="undefined">Non spécifié</option>
+              <option [value]="true">Oui</option>
+              <option [value]="false">Non</option>
+            </select>
+          </div>
+    
+          <div class="form-group">
+            <label>Taux crédit (%)</label>
+            <input type="number" class="form-control" [(ngModel)]="newPlacement.tauxCredit" name="tauxCredit" step="0.01" min="0">
+          </div>
+    
+          <div class="form-group">
+            <label>Nantissement</label>
+            <select class="form-control" [(ngModel)]="newPlacement.nantissement" name="nantissement">
+              <option [ngValue]="undefined">Non spécifié</option>
+              <option [value]="true">Oui</option>
+              <option [value]="false">Non</option>
+            </select>
+          </div>
+    
+          <div class="form-group full-width">
+            <label>Message</label>
+            <textarea class="form-control" [(ngModel)]="newPlacement.message" name="message" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn validate-btn" [disabled]="isCreating">
+            <i class="fas fa-check"></i> 
+            <span *ngIf="!isCreating">Valider</span>
+            <span *ngIf="isCreating">En cours...</span>
+          </button>
+          <button type="button" class="btn cancel-btn" (click)="toggleCreateForm()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage" class="content-wrapper">
+      <!-- Placement List -->
+      <div class="placement-list-section">
+        <div class="list-header">
+          <h3><i class="fas fa-list"></i> Liste des Placements</h3>
+          <span class="badge">{{ placements.length }} placement(s)</span>
+        </div>
+
+        <div class="search-filter">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Rechercher..." (input)="filterPlacements($event)">
+          </div>
+          <select class="status-filter" (change)="filterByStatus($event)">
+            <option value="">Tous les statuts</option>
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="ACCEPTE">Accepté</option>
+            <option value="REFUSE">Refusé</option>
+          </select>
+        </div>
+
+        <div class="placement-cards">
+          <div *ngFor="let placement of filteredPlacements" 
+               class="placement-card" 
+               [class.active]="selectedPlacement?.id === placement.id"
+               [class.highlight]="highlightNewPlacement === placement.id"
+               (click)="selectPlacement(placement)">
+            <div class="card-header">
+              <div class="placement-type" [class]="'type-' + placement.naturePlacement?.toLowerCase()">
+                {{ placement.naturePlacement }}
+              </div>
+              <div class="placement-status" [class]="'status-' + placement.statut.toLowerCase()">
+                {{ getStatusDisplay(placement.statut) }}
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="placement-amount">
+                {{ placement.montant | number:'1.2-2' }} <small>TND</small>
+              </div>
+              <div class="placement-duration">
+                {{ placement.duree }} mois
+              </div>
+              <div class="placement-rate" *ngIf="placement.tauxPropose">
+                Taux: {{ placement.tauxPropose }}%
+              </div>
+             <div class="client-info" *ngIf="placement.client">
+                <i class="fas fa-user"></i> {{ placement.getClientName() }}
+              </div>
+              <div class="agence-info" *ngIf="placement.codeAgence">
+                <i class="fas fa-building"></i> {{ placement.codeAgence }}
+              </div>
+            </div> 
+          </div>
+        </div>
+      </div>
+
+      <!-- Placement Details -->
+      <div class="placement-detail-section">
+        <ng-template #noSelection>
+          <div class="empty-state">
+            <i class="fas fa-mouse-pointer"></i>
+            <h4>Sélectionnez un placement</h4>
+            <p>Cliquez sur un placement dans la liste pour afficher ses détails</p>
+          </div>
+        </ng-template>
+
+        <div *ngIf="selectedPlacement; else noSelection" class="detail-container">
+          <div class="detail-header">
+            <h3>
+              <i class="fas fa-piggy-bank"></i> 
+              Détails du Placement
+            </h3>
+            <div class="status-badge" [class]="'status-' + selectedPlacement.statut.toLowerCase()">
+              {{ getStatusDisplay(selectedPlacement.statut) }}
+            </div>
+          </div>
+
+          <div *ngIf="!isEditing" class="view-mode">
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>Code Agence</label>
+                <p>{{ selectedPlacement.codeAgence || 'Non spécifié' }}</p>
+              </div>
+              <div class="detail-item">
+                <label>Type</label>
+                <p>{{ selectedPlacement.naturePlacement }}</p>
+              </div>
+              <div class="detail-item">
+                <label>Montant</label>
+                <p>{{ selectedPlacement.montant | number:'1.2-2' }} <small>TND</small></p>
+              </div>
+              <div class="detail-item">
+                <label>Durée</label>
+                <p>{{ selectedPlacement.duree }} mois</p>
+              </div>
+              <div class="detail-item">
+                <label>Taux proposé</label>
+                <p>{{ selectedPlacement.tauxPropose || 'Non spécifié' }}%</p>
+              </div>
+              <div class="detail-item">
+                <label>Client</label>
+                <p>{{ selectedPlacement.getClientName() }}</p>
+              </div>
+              <div class="detail-item">
+                <label>Origine des fonds</label>
+                <p>{{ selectedPlacement.origineFonds || 'Non spécifié' }}</p>
+              </div>
+              <div class="detail-item">
+                <label>Message</label>
+                <p>{{ selectedPlacement.message || 'Aucun message' }}</p>
+              </div>
+            </div>
+
+            <div class="action-buttons" *ngIf="isAuthorized()">
+              <button *ngIf="selectedPlacement.statut === PlacementStatus.EN_ATTENTE && 
+                            (currentUserRole === 'ADMIN' || currentUserRole === 'SUPER_ADMIN' || currentUserRole === 'CHEF_AGENCE')" 
+                      class="btn accept-btn" 
+                      (click)="acceptPlacement(selectedPlacement.id!)">
+                <i class="fas fa-check"></i> Accepter
+              </button>
+              <button *ngIf="selectedPlacement.statut === PlacementStatus.EN_ATTENTE && 
+                            (currentUserRole === 'ADMIN' || currentUserRole === 'SUPER_ADMIN' || currentUserRole === 'CHEF_AGENCE')" 
+                      class="btn reject-btn" 
+                      (click)="rejectPlacement(selectedPlacement.id!)">
+                <i class="fas fa-times"></i> Refuser
+              </button>
+              
+              <button *ngIf="currentUserRole === 'ADMIN' || currentUserRole === 'SUPER_ADMIN'"
+                      class="btn edit-btn" 
+                      (click)="startEdit()">
+                <i class="fas fa-edit"></i> Modifier
+              </button>
+              <button *ngIf="currentUserRole === 'ADMIN' || currentUserRole === 'SUPER_ADMIN'"
+                      class="btn delete-btn" 
+                      (click)="deletePlacement(selectedPlacement.id!)">
+                <i class="fas fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </div>
+
+          <!-- Edit Form -->
+          <div *ngIf="isEditing" class="edit-mode">
+            <form (ngSubmit)="updatePlacement()">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Code Agence</label>
+                  <input type="text" class="form-control" 
+                         [(ngModel)]="selectedPlacement.codeAgence" 
+                         name="codeAgence" 
+                         [readonly]="currentUserRole === 'CHEF_AGENCE'">
+                </div>
+
+                <div class="form-group">
+                  <label>Type de placement</label>
+                  <select class="form-control" 
+                          [(ngModel)]="selectedPlacement.naturePlacement" 
+                          name="naturePlacement" 
+                          required>
+                    <option value="CAT">CAT</option>
+                    <option value="BDC">BDC</option>
+                    <option value="CD">CD</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Montant</label>
+                  <input type="number" class="form-control" 
+                         [(ngModel)]="selectedPlacement.montant" 
+                         name="montant" 
+                         step="0.01" 
+                         required>
+                </div>
+
+                <div class="form-group">
+                  <label>Durée (mois)</label>
+                  <input type="number" class="form-control" 
+                         [(ngModel)]="selectedPlacement.duree" 
+                         name="duree" 
+                         required>
+                </div>
+
+     <div class="form-group">
+  <label>Client <span class="required">*</span></label>
+  <select class="form-control" 
+          [(ngModel)]="selectedPlacement.clientId" 
+          name="clientId" 
+          required
+          (change)="onClientChange($event)">
+    <option value="">Sélectionnez un client</option>
+    <option *ngFor="let client of clients" 
+            [value]="client.id"
+            [selected]="client.id === selectedPlacement.clientId">
+      {{ client.name }}
+      <span *ngIf="currentUserRole !== 'CHEF_AGENCE'">({{ client.codeAgence }})</span>
+    </option>
+  </select>
+</div>
+
+                <div class="form-group">
+                  <label>Origine des fonds</label>
+                  <input type="text" class="form-control" 
+                         [(ngModel)]="selectedPlacement.origineFonds" 
+                         name="origineFonds">
+                </div>
+
+                <div class="form-group full-width">
+                  <label>Message</label>
+                  <textarea class="form-control" 
+                            [(ngModel)]="selectedPlacement.message" 
+                            name="message" 
+                            rows="3"></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn save-btn" [disabled]="isUpdating">
+                  <i class="fas fa-save"></i> 
+                  <span *ngIf="!isUpdating">Enregistrer</span>
+                  <span *ngIf="isUpdating">Enregistrement...</span>
+                </button>
+                <button type="button" class="btn cancel-btn" (click)="cancelEdit()" [disabled]="isUpdating">
+                  <i class="fas fa-times"></i> Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

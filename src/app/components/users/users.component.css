@@ -1,0 +1,468 @@
+/* Main container */
+.user-management-container {
+  padding: 24px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  background-color: #fafafa;
+}
+
+/* Back button */
+.back-button {
+  margin-bottom: 20px;
+  color: #3f51b5;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 50%;
+  
+  &:hover {
+    background-color: rgba(63, 81, 181, 0.04);
+  }
+}
+
+/* Header section */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+
+  .title-container {
+    display: flex;
+    align-items: center;
+
+    .title-icon {
+      margin-right: 12px;
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+      color: #3f51b5;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 500;
+      color: #3f51b5;
+    }
+  }
+
+  button[mat-raised-button] {
+    height: 48px;
+    font-weight: 500;
+    transition: transform 0.2s;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Loading indicator */
+.loading-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 100;
+
+  p {
+    margin-top: 16px;
+    color: #666;
+    font-size: 16px;
+  }
+}
+
+/* User form */
+.user-form-container {
+  padding: 24px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  background: white;
+  width: 100%;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  transition: all 0.3s ease;
+
+  .form-header {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      color: #3f51b5;
+    }
+
+    mat-icon {
+      margin-right: 12px;
+      font-size: 28px;
+    }
+  }
+
+  .user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .full-width {
+    width: 100%;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 24px;
+
+    button {
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+
+      mat-icon {
+        margin-right: 8px;
+      }
+
+      &:hover {
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+/* Table container */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  background-color: white;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+
+  .no-users-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: #666;
+    text-align: center;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      color: #ccc;
+    }
+
+    p {
+      margin: 0;
+      font-size: 16px;
+    }
+  }
+
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .user-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    .mat-header-row {
+      height: 64px;
+      background-color: #f5f5f5;
+    }
+
+    .mat-header-cell {
+      font-size: 16px;
+      font-weight: 500;
+      color: #3f51b5;
+      padding: 0 24px;
+      text-align: left;
+      border-bottom: none;
+
+      mat-icon {
+        vertical-align: middle;
+        margin-right: 8px;
+        font-size: 20px;
+      }
+    }
+
+    .mat-row {
+      height: 72px;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f5f5f5;
+      }
+    }
+
+    .mat-cell {
+      padding: 0 24px;
+      font-size: 15px;
+      border-bottom: 1px solid #e0e0e0;
+      vertical-align: middle;
+
+      .user-cell {
+        display: flex;
+        align-items: center;
+
+        mat-icon {
+          margin-right: 12px;
+          font-size: 24px;
+          color: #666;
+        }
+      }
+
+      .role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: all 0.2s;
+
+        mat-icon {
+          margin-right: 8px;
+          font-size: 20px;
+        }
+
+        &.role-super_admin {
+          background-color: #f44336;
+          color: white;
+        }
+
+        &.role-admin {
+          background-color: #673ab7;
+          color: white;
+        }
+
+        &.role-chef_agence {
+          background-color: #2196f3;
+          color: white;
+        }
+
+        &.role-agent {
+          background-color: #4caf50;
+          color: white;
+        }
+
+        &.role-user {
+          background-color: #9e9e9e;
+          color: white;
+        }
+      }
+
+      .actions-cell {
+        display: flex;
+        gap: 8px;
+
+        button {
+          width: 40px;
+          height: 40px;
+          line-height: 40px;
+          transition: transform 0.2s;
+
+          mat-icon {
+            font-size: 22px;
+            width: 22px;
+            height: 22px;
+          }
+
+          &:hover {
+            transform: scale(1.1);
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Delete confirmation dialog */
+.delete-confirmation-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+
+  .delete-confirmation-dialog {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    width: 500px;
+    max-width: 90%;
+    animation: fadeIn 0.3s ease;
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #f44336;
+      }
+
+      mat-icon {
+        margin-right: 12px;
+        font-size: 32px;
+      }
+    }
+
+    .dialog-content {
+      margin-bottom: 24px;
+      font-size: 16px;
+      line-height: 1.5;
+
+      strong {
+        font-weight: 500;
+      }
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+
+      button {
+        min-width: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+
+        mat-icon {
+          margin-right: 8px;
+        }
+
+        &:hover {
+          transform: translateY(-1px);
+        }
+      }
+    }
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .user-management-container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .user-form-container {
+    padding: 16px;
+  }
+
+  .user-table {
+    .mat-header-cell,
+    .mat-cell {
+      padding: 0 12px !important;
+      font-size: 14px !important;
+    }
+
+    .mat-cell {
+      .role-badge {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .actions-cell button {
+        width: 36px;
+        height: 36px;
+        line-height: 36px;
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .user-table {
+    .mat-header-row {
+      display: none;
+    }
+
+    .mat-row {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      padding: 16px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .mat-cell {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 0 !important;
+      border-bottom: none;
+
+      &:before {
+        content: attr(data-label);
+        font-weight: 500;
+        color: #3f51b5;
+        margin-right: 16px;
+      }
+
+      .user-cell,
+      .actions-cell {
+        justify-content: flex-end;
+      }
+
+      .role-badge {
+        margin-left: auto;
+      }
+
+      .hidden-actions {
+  visibility: hidden;
+}
+    }
+  }
+}

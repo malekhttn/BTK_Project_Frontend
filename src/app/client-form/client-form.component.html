@@ -1,0 +1,22 @@
+<p>client-form works!</p>
+<form (ngSubmit)="onSubmit()" class="client-form">
+    <div class="form-group">
+      <label>Nom complet</label>
+      <input type="text" [(ngModel)]="client.name" name="name" required>
+    </div>
+  
+    <div class="form-check">
+      <input type="checkbox" [(ngModel)]="client.isLoyal" name="isLoyal" id="isLoyal">
+      <label for="isLoyal">Client fidèle</label>
+    </div>
+  
+    <div class="form-check">
+      <input type="checkbox" [(ngModel)]="client.hasUnpaidCredit" name="hasUnpaidCredit" id="hasUnpaidCredit">
+      <label for="hasUnpaidCredit">A des impayés</label>
+    </div>
+  
+    <div class="form-actions">
+      <button type="button" (click)="onCancel()" class="btn btn-secondary">Annuler</button>
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </div>
+  </form>

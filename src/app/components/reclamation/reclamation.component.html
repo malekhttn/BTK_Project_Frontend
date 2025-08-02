@@ -1,0 +1,494 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<app-navbar *ngIf="authService.isAuthenticated()"></app-navbar>
+
+<div class="content-wrapper-with-navbar">
+  <div class="client-management-container">
+    <div class="container-fluid py-3">
+      <!-- Header -->
+      <header class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div class="d-flex align-items-center">
+          <img src="assets/Images/btk.png" alt="Logo BTK" class="me-3" style="height: 40px;">
+          <h2 class="mb-0"><i class="fas fa-piggy-bank text-primary me-2"></i>Gestion des Réclamations</h2>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" (click)="openNewReclamationModal()">
+            <i class="fas fa-plus"></i> Nouvelle Réclamation
+          </button>
+        </div>
+      </header>
+
+      <!-- Notification System -->
+      <div *ngIf="notification.show" class="alert alert-{{notification.type}} alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 1100;">
+        {{notification.message}}
+        <button type="button" class="btn-close" (click)="dismissNotification()"></button>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+              <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="fas fa-bell fs-4 text-primary"></i>
+              </div>
+              <div>
+                <h6 class="text-muted mb-1">Nouvelles (5min)</h6>
+                <h3 class="mb-0">
+                  <span *ngIf="!loadingStats">{{ allReclamationsStats['NEW_TODAY'] || 0 }}</span>
+                  <span *ngIf="loadingStats" class="placeholder col-3"></span>
+                </h3>
+                <small class="text-muted">
+                  <span *ngIf="!loadingStats">{{ getPercentage(allReclamationsStats['NEW_TODAY']) }}% du total</span>
+                  <span *ngIf="loadingStats" class="placeholder col-6"></span>
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+              <div class="bg-danger bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="fas fa-exclamation-circle fs-4 text-danger"></i>
+              </div>
+              <div>
+                <h6 class="text-muted mb-1">Non Répondues</h6>
+                <h3 class="mb-0">
+                  <span *ngIf="!loadingStats">{{ allReclamationsStats['UNREAD'] || 0 }}</span>
+                  <span *ngIf="loadingStats" class="placeholder col-3"></span>
+                </h3>
+                <small class="text-muted">
+                  <span *ngIf="!loadingStats">{{ getPercentage(allReclamationsStats['UNREAD']) }}% du total</span>
+                  <span *ngIf="loadingStats" class="placeholder col-6"></span>
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+              <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="fas fa-check-circle fs-4 text-success"></i>
+              </div>
+              <div>
+                <h6 class="text-muted mb-1">Résolues</h6>
+                <h3 class="mb-0">
+                  <span *ngIf="!loadingStats">{{ allReclamationsStats['RESOLUE'] || 0 }}</span>
+                  <span *ngIf="loadingStats" class="placeholder col-3"></span>
+                </h3>
+                <small class="text-muted">
+                  <span *ngIf="!loadingStats">{{ getPercentage(allReclamationsStats['RESOLUE']) }}% du total</span>
+                  <span *ngIf="loadingStats" class="placeholder col-6"></span>
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+              <div class="bg-dark bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="fas fa-archive fs-4 text-dark"></i>
+              </div>
+              <div>
+                <h6 class="text-muted mb-1">Total Réclamations</h6>
+                <h3 class="mb-0">
+                  <span *ngIf="!loadingStats">{{ allReclamationsStats['TOTAL'] || 0 }}</span>
+                  <span *ngIf="loadingStats" class="placeholder col-3"></span>
+                </h3>
+                <small class="text-muted">
+                  <span *ngIf="!loadingStats">100% du total</span>
+                  <span *ngIf="loadingStats" class="placeholder col-6"></span>
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Filters Section -->
+      <div class="row mb-4 justify-content-center">
+        <div class="col-md-3">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <label class="form-label">Statut</label>
+              <select class="form-select" [(ngModel)]="selectedStatus" (change)="filterByStatus($event)">
+                <option value="all">Tous les statuts</option>
+                <option *ngFor="let status of statusOptions" [value]="status.value">
+                  {{ status.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <label class="form-label">Placement</label>
+              <select class="form-select" [(ngModel)]="selectedPlacement" (change)="filterByPlacement($event)">
+                <option [ngValue]="null">Tous les placements</option>
+                <option *ngFor="let placement of placements" [value]="placement.id">
+                  {{ placement.codeAgence }} (ID: {{ placement.id }})
+                </option>
+              </select>
+              <div *ngIf="placementLoading" class="mt-2 text-center">
+                <div class="spinner-border spinner-border-sm" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <label class="form-label">Recherche</label>
+              <div class="input-group">
+                <input type="text" class="form-control" 
+                      [(ngModel)]="searchQuery" 
+                      (keyup.enter)="applySearch()"
+                      placeholder="Rechercher...">
+                <button class="btn btn-primary" (click)="applySearch()">
+                  <i class="fas fa-search"></i>
+                </button>
+                <button class="btn btn-outline-secondary" (click)="resetFilters()">
+                  <i class="fas fa-undo"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reclamation Table -->
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th width="80px"><i class="fas fa-hashtag"></i></th>
+                      <th>Titre</th>
+                      <th>Placement</th>
+                      <th>Type</th>
+                      <th>Statut</th>
+                      <th>Date</th>
+                      <th width="120px">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let reclamation of reclamations">
+                      <tr (click)="markAsRead(reclamation)" 
+                          [class.table-primary]="reclamation.isNew"
+                          [class.table-warning]="reclamation.isUnread"
+                          [class.table-secondary]="reclamation.isRead"
+                          [class.table-success]="reclamation.statut === StatutReclamation.RESOLUE"
+                          style="cursor: pointer;">
+                        <td>
+                          #{{ reclamation.id }}
+                          <i *ngIf="reclamation.isNew" class="fas fa-circle text-primary ms-1" style="font-size: 8px;"></i>
+                          <i *ngIf="!reclamation.isNew && reclamation.isUnread" class="fas fa-circle text-danger ms-1" style="font-size: 8px;"></i>
+                          <i *ngIf="reclamation.isRead" class="fas fa-circle text-secondary ms-1" style="font-size: 8px;"></i>
+                        </td>
+                        <td>
+                          <strong>{{ reclamation.titre || 'Sans titre' }}</strong>
+                          <span *ngIf="reclamation.isNew" class="badge bg-primary ms-2">Nouveau</span>
+                          <span *ngIf="!reclamation.isNew && reclamation.isUnread" class="badge bg-danger ms-2">Non lu</span>
+                          <span *ngIf="reclamation.isRead" class="badge bg-secondary ms-2">Lu</span>
+                        </td>
+                        <td>
+                          {{ reclamation.placement?.codeAgence || 'N/A' }}
+                          <div class="text-muted small">ID: {{ reclamation.placementId }}</div>
+                        </td>
+                        <td>{{ getProblemTypeLabel(reclamation.typeProbleme) }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                            'bg-warning': reclamation.statut === StatutReclamation.EN_ATTENTE,
+                            'bg-info': reclamation.statut === StatutReclamation.EN_COURS,
+                            'bg-success': reclamation.statut === StatutReclamation.RESOLUE,
+                            'bg-danger': reclamation.statut === StatutReclamation.REJETEE
+                          }">
+                            {{ getStatusText(reclamation.statut) }}
+                          </span>
+                        </td>
+                        <td>{{ reclamation.dateCreation | date:'dd/MM/yyyy' }}</td>
+                        <td>
+                          <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    (click)="toggleDetails(reclamation); $event.preventDefault(); $event.stopPropagation()">
+                              <i class="fas" 
+                                 [class.fa-eye]="!reclamation.expanded && !loadingResponses[reclamation.id!]" 
+                                 [class.fa-eye-slash]="reclamation.expanded && !loadingResponses[reclamation.id!]"
+                                 [class.fa-spinner]="loadingResponses[reclamation.id!]"
+                                 [class.fa-spin]="loadingResponses[reclamation.id!]"></i>
+                            </button>
+                          <button class="btn btn-sm btn-outline-secondary" 
+        (click)="editReclamation(reclamation); $event.stopPropagation()"
+        *ngIf="authService.hasRole(UserRole.ADMIN) || authService.hasRole(UserRole.SUPER_ADMIN)">
+  <i class="fas fa-edit"></i>
+</button>
+                           <button class="btn btn-sm btn-outline-danger" 
+        (click)="deleteReclamation(reclamation.id!); $event.stopPropagation()"
+        *ngIf="authService.hasRole(UserRole.ADMIN) || authService.hasRole(UserRole.SUPER_ADMIN)">
+  <i class="fas fa-trash"></i>
+</button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      <!-- Détails de la réclamation -->
+                      <tr *ngIf="reclamation.expanded">
+                        <td colspan="7" class="p-0">
+                          <div class="p-3 bg-light">
+                            <div *ngIf="loadingResponses[reclamation.id!]" class="text-center py-3">
+                              <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                              </div>
+                            </div>
+                            <div *ngIf="!loadingResponses[reclamation.id!]">
+                              <div class="row">
+                                <div class="col-md-8">
+                                  <h6 class="fw-bold mb-3">Description</h6>
+                                  <p>{{ reclamation.description || 'Aucune description fournie' }}</p>
+                                  
+                                  <h6 class="fw-bold mt-4 mb-3">Réponses ({{ reclamation.reponses?.length || 0 }})</h6>
+                                  
+                                  <div *ngIf="!reclamation.reponses || reclamation.reponses.length === 0" 
+                                      class="alert alert-light py-2 text-center">
+                                    <small>Aucune réponse</small>
+                                  </div>
+                                  
+                                  <div *ngIf="reclamation.reponses && reclamation.reponses.length > 0" class="mb-3">
+                                    <div *ngFor="let response of reclamation.reponses" class="mb-2 p-2 bg-white rounded">
+                                      <div class="d-flex justify-content-between align-items-center">
+                                        <strong>
+                                          <span class="badge" [ngClass]="{
+                                            'bg-danger': response.reponsePar?.includes('ADMIN'),
+                                            'bg-primary': response.reponsePar?.includes('CHEF_AGENCE'),
+                                            'bg-success': response.reponsePar?.includes('SUPER_ADMIN'),
+                                            'bg-secondary': !response.reponsePar
+                                          }">
+                                            {{ response.reponsePar || 'Utilisateur' }}
+                                          </span>
+                                        </strong>
+                                        <div>
+                                          <small class="text-muted me-2">
+                                            {{ response.dateReponse | date:'dd/MM/yyyy HH:mm' }}
+                                          </small>
+                                             <button class="btn btn-sm btn-outline-danger me-1" 
+              (click)="deleteResponse(reclamation.id!, response.id!); $event.stopPropagation()"
+              *ngIf="authService.hasRole(UserRole.ADMIN) || authService.hasRole(UserRole.SUPER_ADMIN)">
+        <i class="fas fa-trash"></i>
+      </button>
+                                         <button *ngIf="isCurrentUserResponse(response) && !editingResponse[response.id!]" 
+        class="btn btn-sm btn-outline-primary" 
+        (click)="startEditResponse(response); $event.stopPropagation()">
+  <i class="fas fa-edit"></i>
+</button>
+                                        </div>
+                                      </div>
+                                      
+                                      <div *ngIf="!editingResponse[response.id!]">
+                                        <p class="mb-0 small">{{ response.message }}</p>
+                                      </div>
+                                      
+                                      <div *ngIf="editingResponse[response.id!]" class="mt-2">
+                                        <textarea class="form-control form-control-sm mb-2" rows="2"
+                                                  [(ngModel)]="editedResponseText[response.id!]"></textarea>
+                                        <div class="d-flex gap-2">
+                                          <button class="btn btn-sm btn-success" 
+                                                  (click)="saveEditedResponse(reclamation.id!, response); $event.stopPropagation()">
+                                            <i class="fas fa-save me-1"></i> Enregistrer
+                                          </button>
+                                          <button class="btn btn-sm btn-secondary" 
+                                                  (click)="cancelEditResponse(response.id!); $event.stopPropagation()">
+                                            <i class="fas fa-times me-1"></i> Annuler
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div class="mb-2">
+                                    <textarea class="form-control form-control-sm mb-2" rows="2"
+                                              [(ngModel)]="reclamation.newResponse" 
+                                              placeholder="Ajouter une réponse..."></textarea>
+                                    <button class="btn btn-sm btn-primary" 
+                                            (click)="addResponse(reclamation); $event.stopPropagation()"
+                                            [disabled]="!reclamation.newResponse?.trim()">
+                                      <i class="fas fa-paper-plane me-1"></i> Envoyer
+                                    </button>
+                                  </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                  <h6 class="fw-bold mb-3">Changer le statut</h6>
+                                  
+                                  <div class="d-grid gap-2">
+                                    <button *ngIf="reclamation.statut === StatutReclamation.EN_ATTENTE" 
+                                            class="btn btn-info btn-sm"
+                                            (click)="changeStatus(reclamation, StatutReclamation.EN_COURS); $event.stopPropagation()">
+                                      <i class="fas fa-spinner me-1"></i> Prendre en charge
+                                    </button>
+
+                                    <div *ngIf="reclamation.statut === StatutReclamation.EN_COURS" class="d-grid gap-2">
+                                      <button class="btn btn-success btn-sm"
+                                              (click)="changeStatus(reclamation, StatutReclamation.RESOLUE); $event.stopPropagation()">
+                                        <i class="fas fa-check me-1"></i> Marquer comme résolue
+                                      </button>
+                                      <button class="btn btn-danger btn-sm"
+                                              (click)="changeStatus(reclamation, StatutReclamation.REJETEE); $event.stopPropagation()">
+                                        <i class="fas fa-times me-1"></i> Rejeter
+                                      </button>
+                                    </div>
+
+                                    <div *ngIf="reclamation.statut === StatutReclamation.RESOLUE" class="alert alert-success py-2 mb-0 text-center">
+                                      <small><i class="fas fa-check-circle me-1"></i> Résolue</small>
+                                    </div>
+                                    <div *ngIf="reclamation.statut === StatutReclamation.REJETEE" class="alert alert-danger py-2 mb-0 text-center">
+                                      <small><i class="fas fa-times-circle me-1"></i> Rejetée</small>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-container>
+
+                    <tr *ngIf="reclamations.length === 0 && !isLoading">
+                      <td colspan="7" class="text-center py-4">
+                        <i class="fas fa-exclamation-circle fs-4 text-muted mb-2"></i>
+                        <h5 class="h6">Aucune réclamation trouvée</h5>
+                        <button class="btn btn-primary btn-sm mt-2" (click)="openNewReclamationModal()">
+                          <i class="fas fa-plus me-1"></i> Créer une réclamation
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="isLoading">
+                      <td colspan="7" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav *ngIf="totalElements > pageSize" class="mt-2">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="currentPage === 0">
+              <a class="page-link" (click)="onPageChange(currentPage - 1)">
+                <i class="fas fa-chevron-left"></i>
+              </a>
+            </li>
+            
+            <!-- Afficher les numéros de page -->
+            <li class="page-item" *ngFor="let page of getPageNumbers()" 
+                [class.active]="page === currentPage + 1">
+              <a class="page-link" (click)="onPageChange(page - 1)">{{ page }}</a>
+            </li>
+            
+            <li class="page-item" [class.disabled]="(currentPage + 1) >= totalPages">
+              <a class="page-link" (click)="onPageChange(currentPage + 1)">
+                <i class="fas fa-chevron-right"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- New/Edit Reclamation Modal -->
+        <div class="modal fade" [class.show]="showNewReclamationModal" [style.display]="showNewReclamationModal ? 'block' : 'none'">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">
+                  <i class="fas me-2" [class.fa-edit]="editingReclamation" [class.fa-plus]="!editingReclamation"></i>
+                  {{ editingReclamation ? 'Modifier Réclamation' : 'Nouvelle Réclamation' }}
+                </h5>
+                <button type="button" class="btn-close" (click)="closeNewReclamationModal()"></button>
+              </div>
+              
+              <div class="modal-body">
+                <form (ngSubmit)="editingReclamation ? updateReclamation() : createReclamation()">
+                  <!-- Placement Selection -->
+                  <div class="mb-3">
+                    <label class="form-label">Placement concerné <span class="text-danger">*</span></label>
+                    <select class="form-select" [(ngModel)]="newReclamation.placementId" name="placement" required>
+                      <option value="">Sélectionner un placement</option>
+                      <option *ngFor="let placement of placements" [value]="placement.id">
+                        {{ placement.codeAgence }} (ID: {{ placement.id }})
+                      </option>
+                    </select>
+                  </div>
+                  
+                  <!-- Problem Type -->
+                  <div class="mb-3">
+                    <label class="form-label">Type de problème <span class="text-danger">*</span></label>
+                    <select class="form-select" [(ngModel)]="newReclamation.typeProbleme" name="typeProbleme" required>
+                      <option value="">Sélectionner un type</option>
+                      <option *ngFor="let problemType of problemTypes" [value]="problemType">
+                        {{ getProblemTypeLabel(problemType) }}
+                      </option>
+                    </select>
+                  </div>
+                  
+                  <!-- Title -->
+                  <div class="mb-3">
+                    <label class="form-label">Titre <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" [(ngModel)]="newReclamation.titre" 
+                          name="titre" placeholder="Titre de la réclamation" required>
+                  </div>
+                  
+                  <!-- Description -->
+                  <div class="mb-3">
+                    <label class="form-label">Description <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="5" [(ngModel)]="newReclamation.description" 
+                              name="description" placeholder="Décrivez le problème en détail..." required></textarea>
+                  </div>
+                  
+                  <!-- Status (only for edit) -->
+                  <div class="mb-3" *ngIf="editingReclamation">
+                    <label class="form-label">Statut</label>
+                    <select class="form-select" [(ngModel)]="newReclamation.statut" name="statut">
+                      <option *ngFor="let status of statusOptions" [value]="status.value">
+                        {{ status.label }}
+                      </option>
+                    </select>
+                  </div>
+                  
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="closeNewReclamationModal()">
+                      <i class="fas fa-times me-1"></i> Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary" 
+                            [disabled]="!isReclamationValid()">
+                      <i class="fas me-1" [class.fa-save]="editingReclamation" [class.fa-check]="!editingReclamation"></i>
+                      {{ editingReclamation ? 'Enregistrer' : 'Créer' }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<!-- register.component.html -->
+<div class="register-wrapper">
+  <div class="register-container">
+    <mat-card class="register-card">
+      <mat-card-header class="card-header">
+        <mat-card-title class="card-title">Créer un compte</mat-card-title>
+        <mat-card-subtitle class="card-subtitle">Rejoignez notre plateforme</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Nom d'utilisateur</mat-label>
+            <input matInput formControlName="username" required>
+            <mat-icon matPrefix class="form-icon">person_outline</mat-icon>
+            <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
+              Le nom d'utilisateur est requis
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('username')?.hasError('minlength')">
+              Minimum 3 caractères
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required>
+            <mat-icon matPrefix class="form-icon">lock_outline</mat-icon>
+            <button type="button" mat-icon-button matSuffix (click)="hidePassword = !hidePassword">
+              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
+              Le mot de passe est requis
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
+              Minimum 6 caractères
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" required>
+            <mat-icon matPrefix class="form-icon">mail_outline</mat-icon>
+            <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
+              L'email est requis
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('email')?.hasError('email')">
+              Email invalide
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Rôle</mat-label>
+            <mat-select formControlName="role" required>
+              <mat-option *ngFor="let role of roles" [value]="role">
+                {{role}}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix class="form-icon">assignment_ind</mat-icon>
+            <mat-error *ngIf="registerForm.get('role')?.hasError('required')">
+              Le rôle est requis
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width" *ngIf="showCodeAgenceField">
+            <mat-label>Code Agence</mat-label>
+            <input matInput formControlName="codeAgence" required>
+            <mat-icon matPrefix class="form-icon">business</mat-icon>
+            <mat-error *ngIf="registerForm.get('codeAgence')?.hasError('required')">
+              Le code agence est requis pour un chef d'agence
+            </mat-error>
+          </mat-form-field>
+
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit" 
+            class="register-button"
+            [disabled]="!registerForm.valid || isLoading"
+          >
+            <span *ngIf="!isLoading">S'inscrire</span>
+            <mat-spinner *ngIf="isLoading" diameter="24"></mat-spinner>
+          </button>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions class="card-actions">
+        <button mat-button routerLink="/login" class="login-link">
+          <mat-icon>arrow_back</mat-icon>
+          Déjà un compte ? Se connecter
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

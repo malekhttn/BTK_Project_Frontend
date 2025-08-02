@@ -1,0 +1,148 @@
+
+<button mat-icon-button class="back-button" routerLink="/dashboard" matTooltip="Retour au tableau de bord">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+<div class="profile-container">
+  <div class="profile-header">
+    <h2><i class="fas fa-user-circle"></i> User Profile</h2>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <i class="fas fa-spinner fa-spin"></i> Loading...
+  </div>
+
+  <div *ngIf="!isLoading" class="profile-content">
+    <!-- Profile Information -->
+    <div class="profile-card">
+      <div class="card-header">
+        <h3>Personal Information</h3>
+        <button class="btn btn-edit" (click)="toggleEdit()">
+          <i class="fas" [class.fa-edit]="!isEditing" [class.fa-times]="isEditing"></i>
+          {{ isEditing ? 'Cancel' : 'Edit' }}
+        </button>
+      </div>
+
+      <form [formGroup]="profileForm" *ngIf="isEditing" (ngSubmit)="updateProfile()">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" formControlName="username" class="form-control">
+          <div *ngIf="profileForm.get('username')?.invalid && profileForm.get('username')?.touched" class="error-message">
+            Username is required and must be at least 3 characters
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" formControlName="email" class="form-control">
+          <div *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched" class="error-message">
+            Please enter a valid email address
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" [value]="currentUser.role" class="form-control" disabled>
+        </div>
+
+        <button type="submit" class="btn btn-save" [disabled]="profileForm.invalid || isLoading">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+
+      <div *ngIf="!isEditing" class="profile-info">
+        <div class="info-item">
+          <span class="label">Username:</span>
+          <span class="value">{{ currentUser.username }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Email:</span>
+          <span class="value">{{ currentUser.email }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Role:</span>
+          <span class="value badge-role">{{ currentUser.role }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+   <!-- Change Password -->
+<!-- Change Password -->
+<!-- Change Password -->
+<!-- Change Password -->
+<!-- Change Password -->
+<div class="profile-card">
+  <div class="card-header">
+    <h3>Change Password</h3>
+  </div>
+
+  <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+    <!-- Current Password -->
+    <div class="form-group">
+      <label>Current Password</label>
+      <div class="password-input-container">
+        <input [type]="hideCurrentPassword ? 'password' : 'text'" 
+               formControlName="currentPassword" 
+               class="form-control"
+               [readonly]="currentUser.role === UserRole.CHEF_AGENCE">
+        <button type="button" class="btn btn-eye" 
+                (click)="hideCurrentPassword = !hideCurrentPassword"
+                *ngIf="currentUser.role !== UserRole.CHEF_AGENCE">
+          <mat-icon>{{hideCurrentPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched" class="error-message">
+        Current password is required
+      </div>
+    </div>
+
+    <!-- New Password -->
+    <div class="form-group">
+      <label>New Password</label>
+      <div class="password-input-container">
+        <input [type]="hideNewPassword ? 'password' : 'text'" 
+               formControlName="newPassword" 
+               class="form-control"
+               [readonly]="currentUser.role === UserRole.CHEF_AGENCE">
+        <button type="button" class="btn btn-eye" 
+                (click)="hideNewPassword = !hideNewPassword"
+                *ngIf="currentUser.role !== UserRole.CHEF_AGENCE">
+          <mat-icon>{{hideNewPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched" class="error-message">
+        Password must be at least 6 characters
+      </div>
+    </div>
+
+    <!-- Confirm Password -->
+    <div class="form-group">
+      <label>Confirm New Password</label>
+      <div class="password-input-container">
+        <input [type]="hideConfirmPassword ? 'password' : 'text'" 
+               formControlName="confirmPassword" 
+               class="form-control"
+               [readonly]="currentUser.role === UserRole.CHEF_AGENCE">
+        <button type="button" class="btn btn-eye" 
+                (click)="hideConfirmPassword = !hideConfirmPassword"
+                *ngIf="currentUser.role !== UserRole.CHEF_AGENCE">
+          <mat-icon>{{hideConfirmPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="passwordForm.hasError('notSame') && passwordForm.get('confirmPassword')?.touched" class="error-message">
+        Passwords do not match
+      </div>
+    </div>
+
+    <button *ngIf="currentUser.role !== UserRole.CHEF_AGENCE" 
+            type="submit" 
+            class="btn btn-save" 
+            [disabled]="passwordForm.invalid || isLoading">
+      <i class="fas fa-key"></i> Change Password
+    </button>
+    
+    <div *ngIf="currentUser.role === UserRole.CHEF_AGENCE" class="info-message">
+      <i class="fas fa-info-circle"></i> Contact your administrator to change your password
+    </div>
+  </form>
+</div>

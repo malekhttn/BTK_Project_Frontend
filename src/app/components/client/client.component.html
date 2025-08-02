@@ -1,0 +1,298 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<app-navbar *ngIf="authService.isAuthenticated()"></app-navbar>
+
+<div class="main-content-container">
+  <div class="client-management-container">
+    <div class="management-header">
+    <div class="logo-title-container">
+      <img src="assets/Images/btk.png" alt="Logo BTK" class="site-logo">
+      <h2><i class="fas fa-users"></i> Gestion des Clients</h2>
+    </div>
+    <div class="header-actions">
+      <button (click)="openCreateModal()" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nouveau client
+      </button>
+      <button (click)="loadClients()" class="btn btn-primary">
+        <i class="fas fa-sync-alt"></i> Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal pour la création/modification -->
+  <div class="modal" [class.show]="isEditing">
+    <div class="modal-content">
+      <div *ngIf="selectedClient" class="client-form">
+        <h3><i class="fas fa-user-edit"></i> {{ selectedClient.id ? 'Modifier' : 'Créer' }} Client</h3>
+        
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Nom complet *</label>
+          <input type="text" [(ngModel)]="selectedClient.name" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+          <label><i class="fas fa-building"></i> Code Agence</label>
+          <input type="text" 
+                 [(ngModel)]="selectedClient.codeAgence" 
+                 class="form-control"
+                 [readonly]="authService.currentUserRole === 'CHEF_AGENCE'"
+                 [value]="authService.currentUserRole === 'CHEF_AGENCE' ? authService.currentUserCodeAgence : selectedClient.codeAgence">
+          <small *ngIf="authService.currentUserRole === 'CHEF_AGENCE'" class="text-muted">
+            Votre code agence est automatiquement attribué
+          </small>
+        </div>
+        
+        <div class="form-switch mb-3">
+  <input class="form-check-input" 
+         type="checkbox" 
+         [(ngModel)]="selectedClient.isLoyal" 
+         id="isLoyal"
+         role="switch">
+  <label class="form-check-label" for="isLoyal">
+    <i class="fas fa-star"></i> Client fidèle
+  </label>
+</div>
+
+<div class="form-switch mb-3">
+  <input class="form-check-input" 
+         type="checkbox" 
+         [(ngModel)]="selectedClient.hasUnpaidCredit" 
+         id="hasUnpaid"
+         role="switch">
+  <label class="form-check-label" for="hasUnpaid">
+    <i class="fas fa-exclamation-circle"></i> A des impayés
+  </label>
+</div>
+          
+        <div class="form-actions">
+          <button (click)="saveClient()" class="btn btn-primary" [disabled]="!selectedClient.name">
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+          <button (click)="isEditing = false" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- États de chargement -->
+  <div *ngIf="isLoading" class="state-container loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des données clients...</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="state-container error-state">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{ errorMessage }}</p>
+    <button (click)="loadClients()" class="btn btn-sm btn-outline-danger">
+      <i class="fas fa-redo"></i> Réessayer
+    </button>
+  </div>
+
+  <!-- Contenu principal -->
+  <div *ngIf="!isLoading && !errorMessage" class="content-wrapper">
+    <div class="client-list-section">
+      <div class="section-header">
+        <h3><i class="fas fa-list"></i> Liste des Clients</h3>
+        <span class="badge count-badge">{{ filteredClients.length }} clients</span>
+      </div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" 
+               placeholder="Rechercher un client..." 
+               [(ngModel)]="searchTerm"
+               (input)="filterClients()"
+               class="form-control">
+      </div>
+
+      <div class="client-cards">
+        <div *ngFor="let client of filteredClients" 
+             class="client-card" 
+             [class.active]="selectedClient?.id === client.id"
+             (click)="selectClient(client)">
+          <div class="client-avatar">
+            <img src="assets/Images/client.png" alt="Client" class="client-icon">
+          </div>
+          <div class="client-card-content">
+            <div class="client-card-header">
+              <h4 class="client-name">{{ client.name || 'N/A' }}</h4>
+              <div class="client-tags">
+                <span class="badge" [ngClass]="{
+                  'bg-success': client.isLoyal,
+                  'bg-warning': !client.isLoyal && client.isActuallyLoyal,
+                  'bg-secondary': !client.isLoyal && !client.isActuallyLoyal
+                }">
+                  <i class="fas" [class.fa-star]="client.isLoyal || client.isActuallyLoyal" [class.fa-user]="!client.isLoyal && !client.isActuallyLoyal"></i>
+                  {{ client.isLoyal ? 'Fidèle' : client.isActuallyLoyal ? 'Auto-fidèle' : 'Standard' }}
+                </span>
+                <span *ngIf="client.hasUnpaidCredit" class="badge bg-danger">
+                  <i class="fas fa-exclamation-circle"></i> Impayé
+                </span>
+                <span *ngIf="client.codeAgence" class="badge bg-secondary">
+                  <i class="fas fa-building"></i> {{ client.codeAgence }}
+                </span>
+              </div>
+            </div>
+            <div class="client-card-body">
+              <div class="placement-count">
+                <i class="fas fa-piggy-bank"></i>
+                <span>{{ client.placements?.length || 0 }} placement(s)</span>
+              </div>
+              <div class="client-age">
+                <i class="fas fa-calendar-alt"></i> 
+                Inscrit depuis {{ client.registrationDate | date:'dd/MM/yyyy' || 'N/A' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="client-detail-section">
+      <div *ngIf="selectedClient !== null; else noClientSelected" class="detail-container">
+        <div class="detail-header">
+          <div class="client-profile">
+            <div class="client-avatar large">
+              <img src="assets/Images/client.png" alt="Client" class="client-icon">
+            </div>
+            <div>
+              <h3><i class="fas fa-user-tie"></i> Détails du Client</h3>
+              <div class="client-status">
+                <span class="badge" [ngClass]="{
+                  'bg-success': selectedClient.isLoyal,
+                  'bg-warning': !selectedClient.isLoyal && selectedClient.isActuallyLoyal,
+                  'bg-secondary': !selectedClient.isLoyal && !selectedClient.isActuallyLoyal
+                }">
+                  <i class="fas" [class.fa-star]="selectedClient.isLoyal || selectedClient.isActuallyLoyal" [class.fa-user]="!selectedClient.isLoyal && !selectedClient.isActuallyLoyal"></i>
+                  {{ selectedClient.isLoyal ? 'Fidèle' : selectedClient.isActuallyLoyal ? 'Auto-fidèle' : 'Standard' }}
+                </span>
+                <span *ngIf="selectedClient.hasUnpaidCredit" class="badge bg-danger">
+                  <i class="fas fa-exclamation-triangle"></i> Compte avec impayés
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="client-info">
+          <!-- Loyalty Status Alerts -->
+          <div *ngIf="selectedClient.isLoyal" class="alert alert-success">
+            <i class="fas fa-star"></i> Ce client est marqué comme fidèle manuellement
+          </div>
+          <div *ngIf="!selectedClient.isLoyal && selectedClient.isActuallyLoyal" class="alert alert-warning">
+            <i class="fas fa-star"></i> Ce client est considéré fidèle automatiquement
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <label><i class="fas fa-id-card"></i> ID Client</label>
+              <p>{{ selectedClient.id || 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+              <label><i class="fas fa-user"></i> Nom complet</label>
+              <p>{{ selectedClient.name || 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+              <label><i class="fas fa-building"></i> Agence</label>
+              <p>{{ selectedClient.codeAgence || 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+              <label><i class="fas fa-calendar-alt"></i> Date d'inscription</label>
+              <p>{{ selectedClient.registrationDate | date:'dd/MM/yyyy' || 'N/A' }}</p>
+            </div>
+          </div>
+
+          <div *ngIf="selectedClient.hasUnpaidCredit" class="alert alert-warning mt-3">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Avertissement :</strong> Ce client a des crédits impayés - Veuillez vérifier sa situation
+          </div>
+        </div>
+
+        <div class="placements-section">
+          <div class="section-header">
+            <h4><i class="fas fa-piggy-bank"></i> Placements ({{ selectedClient.placements?.length || 0 }})</h4>
+            <div class="action-buttons">
+              <button (click)="openEditModal(selectedClient)" class="btn btn-warning btn-sm me-2">
+                <i class="fas fa-edit"></i> Modifier
+              </button>
+              <button (click)="deleteClient(selectedClient.id)" class="btn btn-danger btn-sm">
+                <i class="fas fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </div>
+          
+          <div *ngIf="selectedClient.placements && selectedClient.placements.length > 0; else noPlacements">
+            <div class="placements-grid">
+              <div *ngFor="let placement of selectedClient.placements" class="placement-card">
+                <div class="placement-header">
+                  <span class="badge" [class]="{
+                    'bg-primary': placement.naturePlacement?.toLowerCase() === 'cat',
+                    'bg-info': placement.naturePlacement?.toLowerCase() === 'bdc',
+                    'bg-success': placement.naturePlacement?.toLowerCase() === 'cd',
+                    'bg-secondary': !placement.naturePlacement
+                  }">
+                    <i class="fas" 
+                       [class.fa-file-invoice-dollar]="placement.naturePlacement?.toLowerCase() === 'cat'" 
+                       [class.fa-hand-holding-usd]="placement.naturePlacement?.toLowerCase() === 'bdc'"
+                       [class.fa-certificate]="placement.naturePlacement?.toLowerCase() === 'cd'"></i>
+                    {{ placement.naturePlacement || 'N/A' }}
+                  </span>
+                  <span class="badge" [class]="{
+                    'bg-warning': placement.statut?.toLowerCase() === 'en attente',
+                    'bg-success': placement.statut?.toLowerCase() === 'approuvé',
+                    'bg-danger': placement.statut?.toLowerCase() === 'rejeté',
+                    'bg-info': placement.statut?.toLowerCase() === 'en cours',
+                    'bg-secondary': placement.statut?.toLowerCase() === 'terminé' || !placement.statut
+                  }">
+                    {{ placement.statut || 'N/A' }}
+                  </span>
+                </div>
+                
+                <div class="placement-details">
+                  <div class="detail-row">
+                    <span><i class="fas fa-money-bill-wave"></i> Montant:</span>
+                    <strong>{{ placement.montant | number:'1.2-2' }} TND</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span><i class="fas fa-calendar-alt"></i> Durée:</span>
+                    <strong>{{ placement.duree }} mois</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span><i class="fas fa-percentage"></i> Taux proposé:</span>
+                    <strong>{{ placement.tauxPropose || 'N/A' }}%</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span><i class="fas fa-map-marker-alt"></i> Agence:</span>
+                    <strong>{{ placement.codeAgence || 'N/A' }}</strong>
+                  </div>
+                </div>
+
+                <div *ngIf="placement.message" class="placement-message">
+                  <label><i class="fas fa-comment"></i> Message:</label>
+                  <p>{{ placement.message }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noPlacements>
+            <div class="empty-placements">
+              <i class="fas fa-piggy-bank fa-3x"></i>
+              <p>Ce client n'a aucun placement enregistré</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <ng-template #noClientSelected>
+        <div class="empty-selection">
+          <i class="fas fa-mouse-pointer fa-3x"></i>
+          <h4>Sélectionnez un client</h4>
+          <p>Cliquez sur un client dans la liste pour afficher ses détails</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

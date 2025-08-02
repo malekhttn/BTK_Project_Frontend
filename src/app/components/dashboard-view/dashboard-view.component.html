@@ -1,0 +1,63 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">   
+<app-navbar *ngIf="authService.isAuthenticated()"></app-navbar>
+
+<div class="dashboard-container">
+  <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="dashboard1-tab" data-bs-toggle="tab" data-bs-target="#dashboard1" type="button" role="tab">
+        Vue Globale des Performances Financières
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="dashboard2-tab" data-bs-toggle="tab" data-bs-target="#dashboard2" type="button" role="tab">
+Analyse des Clients et des Agences
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="dashboard3-tab" data-bs-toggle="tab" data-bs-target="#dashboard3" type="button" role="tab">
+Analyse Temporelle et Évolution des Performances
+      </button>
+    </li>
+  </ul>
+  
+  <div class="tab-content" id="dashboardTabsContent">
+    <div class="tab-pane fade show active" id="dashboard1" role="tabpanel" style="height: calc(100vh - 100px);">
+      <iframe 
+        src="http://localhost:4848/single/?appid=C%3A%5CUsers%5Cmalek%5COneDrive%5CDocuments%5CQlik%5CSense%5CApps%5CBTK%20Bank.qvf&sheet=hGXkeU&theme=horizon&opt=ctxmenu,currsel" 
+        style="border:none;width:100%;height:100%;">
+      </iframe>
+    </div>
+    <div class="tab-pane fade" id="dashboard2" role="tabpanel" style="height: calc(100vh - 100px);">
+      <iframe 
+        src="http://localhost:4848/single/?appid=C%3A%5CUsers%5Cmalek%5COneDrive%5CDocuments%5CQlik%5CSense%5CApps%5CBTK%20Bank.qvf&sheet=jRSuP&theme=horizon&opt=ctxmenu,currsel" 
+        style="border:none;width:100%;height:100%;">
+      </iframe>
+    </div>
+    <div class="tab-pane fade" id="dashboard3" role="tabpanel" style="height: calc(100vh - 100px);">
+      <iframe 
+        src="http://localhost:4848/single/?appid=C%3A%5CUsers%5Cmalek%5COneDrive%5CDocuments%5CQlik%5CSense%5CApps%5CBTK%20Bank.qvf&sheet=rDvQLF&theme=horizon&opt=ctxmenu,currsel" 
+        style="border:none;width:100%;height:100%;">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dashboard-container {
+    padding-top: 56px; /* To account for the fixed navbar */
+    height: 100vh;
+  }
+  
+  .nav-tabs {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  
+  .tab-content {
+    padding: 15px;
+  }
+</style>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

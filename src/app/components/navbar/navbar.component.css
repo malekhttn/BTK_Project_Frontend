@@ -1,0 +1,22 @@
+footer {
+    background-color: #1a1a2e !important;
+    color: white !important;
+}
+
+footer a {
+    color: white !important;
+}
+
+footer a:hover {
+    color: #f8f9fa !important;
+    text-decoration: underline !important;
+}
+
+footer .text-white {
+    color: white !important;
+    opacity: 0.9;
+}
+
+footer address {
+    font-style: normal;
+}

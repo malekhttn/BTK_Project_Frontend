@@ -1,0 +1,708 @@
+/* Variables */
+:root {
+  --primary-color: #4361ee;
+  --secondary-color: #3f37c9;
+  --success-color: #4cc9f0;
+  --danger-color: #f72585;
+  --warning-color: #f8961e;
+  --info-color: #4895ef;
+  --light-color: #f8f9fa;
+  --dark-color: #212529;
+  --border-radius: 8px;
+  --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease;
+}
+/* Add this to your styles */
+.content-wrapper-with-navbar {
+  padding-top: 70px; /* Adjust based on your navbar height */
+  min-height: calc(100vh - 70px); /* Full height minus navbar */
+}
+
+/* Ensure the navbar doesn't affect the content flow */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030; /* Ensure it stays above other content */
+}
+
+/* Adjust the client container to account for navbar */
+.client-management-container {
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 70px); /* Match wrapper */
+}
+
+/* Base Styles */
+.reclamation-management-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: #f5f7fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header Styles */
+.reclamation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e0e8ff;
+}
+
+.logo-title-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.site-logo {
+  height: 50px;
+  width: auto;
+}
+
+.reclamation-header h2 {
+  color: var(--dark-color);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Button Styles */
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: var(--transition);
+  font-size: 0.9rem;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: rgb(237, 237, 240);
+}
+
+.btn-primary:hover {
+  background-color: var(--secondary-color);
+  transform: translateY(-2px);
+  box-shadow: var(--box-shadow);
+}
+
+.btn-outline-secondary {
+  background-color: transparent;
+  border: 1px solid #6c757d;
+  color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #f8f9fa;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+/* Filter Section */
+.filter-section {
+  margin-bottom: 2rem;
+}
+
+.filter-card {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  box-shadow: var(--box-shadow);
+  height: 100%;
+}
+
+.form-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--dark-color);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.form-select, .form-control {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+  font-size: 0.9rem;
+}
+
+.form-select:focus, .form-control:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+/* Stats Cards */
+.stats-grid {
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+  box-shadow: var(--box-shadow);
+  height: 100%;
+  border: none;
+}
+
+.stat-icon {
+  background-color: rgba(67, 97, 238, 0.1);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1rem;
+}
+
+.stat-icon i {
+  font-size: 1.25rem;
+}
+
+.stat-warning .stat-icon {
+  background-color: rgba(248, 150, 30, 0.1);
+}
+
+.stat-warning .stat-icon i {
+  color: var(--warning-color);
+}
+
+.stat-info .stat-icon {
+  background-color: rgba(73, 150, 239, 0.1);
+}
+
+.stat-info .stat-icon i {
+  color: var(--info-color);
+}
+
+.stat-success .stat-icon {
+  background-color: rgba(76, 201, 240, 0.1);
+}
+
+.stat-success .stat-icon i {
+  color: var(--success-color);
+}
+
+.stat-danger .stat-icon {
+  background-color: rgba(247, 37, 133, 0.1);
+}
+
+.stat-danger .stat-icon i {
+  color: var(--danger-color);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.stat-percentage {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+/* Reclamation Table */
+.table {
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.table th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Colonnes */
+th:nth-child(1), td:nth-child(1) {
+  width: 80px;
+  text-align: center;
+}
+
+th:nth-child(7), td:nth-child(7) {
+  width: 120px;
+}
+
+/* Badges de statut */
+.badge {
+  padding: 0.35em 0.65em;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* Icônes */
+.fa-hashtag {
+  color: #6c757d;
+}
+
+/* Style des lignes du tableau */
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Style des boutons d'action */
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+/* Style des détails développés */
+.details-container {
+  background-color: #f8f9fa;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Style du texte tronqué */
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Style des boutons de statut */
+.status-btn {
+  transition: all 0.2s ease;
+}
+
+.status-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Style des lignes selon le statut */
+.table-warning {
+  --bs-table-bg: rgba(248, 150, 30, 0.05);
+}
+
+.table-info {
+  --bs-table-bg: rgba(73, 150, 239, 0.05);
+}
+
+.table-success {
+  --bs-table-bg: rgba(76, 201, 240, 0.05);
+}
+
+.table-danger {
+  --bs-table-bg: rgba(247, 37, 133, 0.05);
+}
+
+/* Détails spécifiques */
+.detail-section-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: var(--dark-color);
+}
+
+.reclamation-description {
+  color: #495057;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+/* Responses Section */
+.responses-container {
+  margin-top: 1.5rem;
+}
+
+.response-item {
+  background-color: #f8f9fa;
+  border-radius: var(--border-radius);
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.response-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.response-author {
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.response-date {
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.response-text {
+  font-size: 0.85rem;
+  color: #495057;
+  margin-bottom: 0;
+}
+
+.no-responses {
+  background-color: #f8f9fa;
+  border-radius: var(--border-radius);
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+/* Response Form */
+.response-edit-area {
+  margin-top: 8px;
+}
+
+/* Problem Type Icon */
+.problem-type-icon {
+  margin-right: 8px;
+  color: #4361ee;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.empty-state-icon {
+  font-size: 3rem;
+  color: #adb5bd;
+  margin-bottom: 1rem;
+}
+
+.empty-state-title {
+  font-size: 1.25rem;
+  color: var(--dark-color);
+  margin-bottom: 0.5rem;
+}
+
+/* Modal Styles */
+.modal-content {
+  border-radius: var(--border-radius);
+  border: none;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  border-bottom: 1px solid #e9ecef;
+  padding: 1.25rem;
+}
+
+.modal-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #e9ecef;
+  padding: 1rem 1.5rem;
+}
+
+/* Toast Notification */
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1100;
+}
+
+.toast {
+  border-radius: var(--border-radius);
+  border: none;
+  box-shadow: var(--box-shadow);
+  overflow: hidden;
+}
+
+.toast-success {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.toast-error {
+  background-color: var(--danger-color);
+  color: white;
+}
+
+.toast-body {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.toast-body i {
+  margin-right: 0.5rem;
+}
+
+.btn-close-white {
+  filter: invert(1);
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.25em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  display: inline-block;
+  vertical-align: -0.125em;
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.toast.show {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+  .reclamation-management-container {
+    padding: 1.5rem;
+  }
+  
+  .filter-section .col-md-3 {
+    margin-bottom: 1rem;
+  }
+  
+  .stats-grid .col-md-3 {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .reclamation-management-container {
+    padding: 1rem;
+  }
+  
+  .reclamation-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  
+
+  
+  .table-responsive {
+    border: 0;
+  }
+  
+  .table thead {
+    display: none;
+  }
+  
+  .table tr {
+    display: block;
+    margin-bottom: 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+  }
+  
+  .table td {
+    display: block;
+    text-align: right;
+    padding-left: 50%;
+    position: relative;
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  .table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 1rem;
+    width: 45%;
+    padding-right: 1rem;
+    font-weight: 500;
+    text-align: left;
+    color: #495057;
+  }
+  
+  .table td:last-child {
+    border-bottom: 0;
+  }
+  
+  .status-actions {
+    flex-direction: column;
+  }
+  
+  .status-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+  
+  .modal-content {
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+  }
+
+  /* Style pour les nouvelles réclamations */
+.table-primary {
+  background-color: rgba(13, 110, 253, 0.15) !important;
+}
+
+/* Style pour les réclamations non lues (plus anciennes que 5 min) */
+.table-warning {
+  background-color: rgba(255, 193, 7, 0.15) !important;
+}
+
+/* Style pour les réclamations lues */
+.table-secondary {
+  background-color: rgba(108, 117, 125, 0.05) !important;
+}
+
+/* Style pour les réclamations résolues */
+.table-success {
+  background-color: rgba(25, 135, 84, 0.15) !important;
+}
+
+/* Style pour le badge "Nouveau" */
+.badge.bg-primary {
+  background-color: #0d6efd !important;
+}
+
+/* Style pour le badge "Non lu" */
+.badge.bg-warning {
+  background-color: #ffc107 !important;
+  color: #212529;
+}
+
+/* Style pour le badge "Lu" */
+.badge.bg-secondary {
+  background-color: #6c757d !important;
+}
+
+/* Amélioration de la visibilité des icônes d'état */
+.fa-circle.text-primary {
+  color: #0d6efd !important;
+}
+
+.fa-circle.text-danger {
+  color: #dc3545 !important;
+}
+
+.fa-circle.text-secondary {
+  color: #6c757d !important;
+}
+
+/* Style pour le tableau */
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Style pour les lignes développées */
+.details-row {
+  background-color: #f8f9fa;
+}
+
+
+/* Dans votre fichier CSS */
+.badge.role-admin {
+  background-color: #dc3545;
+  color: white;
+}
+
+.badge.role-super_admin {
+  background-color: #6610f2;
+  color: white;
+}
+
+.badge.role-chef_agence {
+  background-color: #fd7e14;
+  color: white;
+}
+
+.badge.role-unknown {
+  background-color: #6c757d;
+  color: white;
+}
+
+.bg-info-light {
+  background-color: rgba(0, 123, 255, 0.1);
+}
+
+.bg-success-light {
+  background-color: rgba(40, 167, 69, 0.1);
+}
+
+.bg-light {
+  background-color: rgba(248, 249, 250, 0.8);
+}
+
+.badge {
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 500;
+}
+
+.bg-danger {
+  background-color: #dc3545;
+}
+
+.bg-primary {
+  background-color: #007bff;
+}
+
+.bg-success {
+  background-color: #28a745;
+}
+
+.bg-warning {
+  background-color: #ffc107;
+}
+
+.bg-info {
+  background-color: #17a2b8;
+}
+}

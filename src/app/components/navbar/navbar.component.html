@@ -1,0 +1,87 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">
+      <img src="assets/Images/btk.png" alt="Logo BTK" height="40" class="d-inline-block align-top me-2">
+      Banque BTK
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+       <!--  <li class="nav-item">
+          <a class="nav-link" routerLink="/profile" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+            <i class="fas fa-home me-1"></i> Accueil
+          </a>
+        </li>-->
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard/client" routerLinkActive="active">
+            <i class="fas fa-users me-1"></i> Clients
+          </a>
+        </li>
+      <li class="nav-item">
+  <a class="nav-link" routerLink="/dashboard/placement" routerLinkActive="active">
+    <i class="fas fa-money-bill-wave me-1"></i> Placements
+  </a>
+</li>
+ <!--   
+<i class="fas fa-coins me-1"></i>
+<i class="fas fa-dollar-sign me-1"></i>
+<i class="fas fa-hand-holding-usd me-1"></i>
+<i class="fas fa-chart-line me-1"></i>
+ <i class="fas fa-money-bill-wave me-1">
+ -->
+
+
+
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard/reclamation" routerLinkActive="active">
+            <i class="fas fa-exclamation-circle me-1"></i> Réclamations
+          </a>
+        </li>
+
+<li class="nav-item">
+  <a class="nav-link" routerLink="/dashboard/dashboards" routerLinkActive="active">
+    <i class="fas fa-chart-pie"></i> Dashboards
+  </a>
+</li>
+ <!--  fas fa-chart-pie (pie chart)
+
+fas fa-chart-line (line chart)
+
+fas fa-home (home)
+
+fas fa-desktop (monitor)
+<i class="fas fa-tachometer-alt me-1">
+-->
+
+      </ul>
+      <div class="d-flex">
+        <button mat-button [matMenuTriggerFor]="menu" class="text-white">
+          <mat-icon class="me-1">account_circle</mat-icon>
+          {{ currentUser?.username || 'Utilisateur' }}
+        </button>
+        
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="navigateToProfile()">
+            <mat-icon>person</mat-icon>
+            <span>Profil</span>
+          </button>
+       <ng-container *ngIf="isAdminUser()">
+    <button mat-menu-item (click)="navigateToUsers()">
+      <mat-icon>person</mat-icon>
+      <span>Users</span>
+    </button>
+  </ng-container>
+         
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Déconnexion</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,53 @@
+<div class="login-wrapper">
+  <div class="login-container">
+    <mat-card class="login-card">
+      <div class="logo-container">
+        <img src="assets/Images/btk.png" alt="Bank Logo" class="bank-logo">
+        <h1 class="welcome-text">Bienvenue</h1>
+        <p class="subtitle">Connectez-vous à votre espace client</p>
+      </div>
+
+      <mat-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <!-- Username Field -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Identifiant</mat-label>
+            <input matInput formControlName="username" required>
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+              L'identifiant est requis
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Password Field -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required>
+            <mat-icon matPrefix class="form-icon">lock</mat-icon>
+            <button type="button" mat-icon-button matSuffix (click)="hidePassword = !hidePassword">
+              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+              Le mot de passe est requis
+            </mat-error>
+          </mat-form-field>
+
+          <div class="forgot-password">
+            <a (click)="openForgotPasswordDialog()">Mot de passe oublié ?</a>
+          </div>
+
+          <button mat-raised-button class="login-button" type="submit" [disabled]="isLoading">
+            <span *ngIf="!isLoading">Se connecter</span>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isLoading">arrow_forward</mat-icon>
+          </button>
+        </form>
+
+        <div class="register-link">
+          <span>Nouveau client ?</span>
+          <a routerLink="/register" class="register-cta">Créer un compte</a>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
